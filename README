@@ -1,0 +1,44 @@
+Giải thích Luồng hoạt động của Project
+Project này được thiết kế theo mô hình Separation of Concerns (Phân tách mối quan tâm), chia rõ nhiệm vụ cho từng folder trong ảnh bạn gửi:
+
+Khởi động (Mounting):
+
+Khi bạn mở App (App.tsx chạy), nó gọi useWeather (src/hooks/useWeather.ts).
+
+Trong useWeather, có một useEffect chạy lần đầu tiên -> Gọi hàm fetchWeather("Hanoi").
+
+Gọi dữ liệu (Service Layer):
+
+Hook gọi đến WeatherService.getWeatherByCity (src/services/weather.service.ts).
+
+Service này dùng fetch để bắn request lên OpenWeatherMap.
+
+Nếu bạn chưa điền API Key, Service sẽ trả về MOCK_DATA để app không bị lỗi trắng trang.
+
+Cập nhật State (Custom Hook):
+
+Sau khi có dữ liệu từ Service, useWeather cập nhật các biến state: weather (có data), loading (false), error (null).
+
+Những biến này được trả ngược lại (return) cho App.tsx.
+
+Hiển thị UI (Components):
+
+App.tsx thấy biến weather có dữ liệu -> Nó render component <WeatherInfo /> (src/components/WeatherInfo.tsx).
+
+Bên trong WeatherInfo, dữ liệu được đổ vào các thẻ HTML, icon được chọn thông qua WeatherIcon.tsx.
+
+Tương tác người dùng (User Action):
+
+Khi bạn gõ "London" vào SearchBar và Enter.
+
+Component SearchBar bắt sự kiện onSubmit -> Gọi hàm onSearch (chính là hàm fetchWeather được truyền từ App xuống).
+
+Vòng lặp quay lại bước 2: Set Loading -> Gọi Service -> Cập nhật State -> UI render lại thời tiết London.
+
+Ưu điểm của cấu trúc này:
+
+Nếu API thay đổi (ví dụ đổi sang AccuWeather), bạn chỉ cần sửa file service.
+
+Nếu muốn sửa giao diện đẹp hơn, chỉ cần sửa file components.
+
+Logic không bị trộn lẫn với giao diện, code rất sạch và dễ đọc.
